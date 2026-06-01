@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercice 5b — Urgence et stratégie (saisie conservatoire)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 28px 32px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  .chapter-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .body { padding: 32px; }
+
+  /* ÉCRAN IDENTITÉ */
+  .identity-screen { text-align: center; padding: 20px 0; }
+  .identity-screen h2 { font-size: 20px; margin-bottom: 8px; color: #1e3c72; }
+  .identity-screen p { color: #555; margin-bottom: 28px; font-size: 14px; }
+  .form-group {
+    margin-bottom: 18px; text-align: left;
+    max-width: 420px; margin-left: auto; margin-right: auto;
+  }
+  .form-group label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #333; margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%; padding: 12px 14px;
+    border: 2px solid #d4d9e0; border-radius: 8px;
+    font-size: 15px; transition: border-color 0.2s;
+  }
+  .form-group input:focus { outline: none; border-color: #2a5298; }
+  .btn-start {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none;
+    padding: 14px 40px; border-radius: 8px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    margin-top: 12px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,60,114,0.4);
+  }
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* INFOS STAGIAIRE */
+  .stagiaire-bar {
+    background: #f0f4f9;
+    padding: 12px 32px;
+    border-bottom: 1px solid #e0e6ee;
+    font-size: 13px; color: #555;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stagiaire-bar strong { color: #1e3c72; }
+
+  /* RAPPEL JURIDIQUE */
+  .rappel-juridique {
+    background: #f6f9fd;
+    border: 1px solid #d4dfee;
+    border-left: 4px solid #2a5298;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 12.5px; line-height: 1.55; color: #333;
+  }
+  .rappel-juridique h3 {
+    font-size: 13px; color: #1e3c72;
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .rappel-juridique .article { margin-bottom: 6px; }
+  .rappel-juridique .article strong { color: #1e3c72; }
+  .rappel-juridique .puces { margin-top: 8px; padding-left: 18px; }
+  .rappel-juridique .puces li { margin-bottom: 3px; }
+  .rappel-juridique .warn {
+    background: #fff3cd; border-left: 3px solid #f39c12;
+    padding: 8px 12px; border-radius: 4px;
+    margin-top: 8px; color: #856404;
+  }
+
+  /* DOSSIER (fiche signalétique) */
+  .dossier-card {
+    background: #fff;
+    border: 2px solid #e8edf3;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .dossier-header {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dossier-header h2 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .dossier-header .urgence-tag {
+    background: rgba(255,255,255,0.25);
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .dossier-body {
+    padding: 0;
+  }
+  .dossier-row {
+    display: flex;
+    border-bottom: 1px solid #f0f4f9;
+    font-size: 13.5px;
+  }
+  .dossier-row:last-child { border-bottom: none; }
+  .dossier-label {
+    background: #fafbfc;
+    padding: 10px 14px;
+    width: 220px;
+    flex-shrink: 0;
+    font-weight: 600;
+    color: #1e3c72;
+    font-size: 12.5px;
+  }
+  .dossier-value {
+    padding: 10px 14px;
+    flex-grow: 1;
+    color: #333;
+    line-height: 1.5;
+  }
+  .dossier-value strong { color: #1e3c72; }
+  .dossier-value .alert {
+    background: #fdecec;
+    color: #721c24;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .dossier-value .info {
+    background: #fff3cd;
+    color: #856404;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-bar {
+    height: 8px; background: #e8edf3;
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1e3c72, #2a5298);
+    width: 0%; transition: width 0.4s;
+  }
+  .progress-text {
+    margin-top: 8px; font-size: 12px; color: #666; text-align: right;
+  }
+
+  /* QUESTIONS — chaînées */
+  .question-card {
+    background: #fff;
+    border: 2px solid #e8edf3;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .question-header {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .question-header .q-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .question-header .q-num .num-circle {
+    width: 26px; height: 26px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .question-header .q-theme {
+    background: rgba(255,255,255,0.25);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .question-body { padding: 18px 20px; }
+  .question-text {
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+  .question-text strong { color: #1e3c72; }
+  .question-text .quote {
+    background: #f6f9fd;
+    border-left: 3px solid #2a5298;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+    font-style: italic;
+    color: #444;
+    font-size: 13px;
+  }
+
+  /* RADIO */
+  .radio-list { display: grid; gap: 8px; }
+  .radio-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border: 2px solid #d4d9e0;
+    border-radius: 8px; background: #fff;
+    cursor: pointer; transition: all 0.15s;
+    font-size: 13px; line-height: 1.5;
+    user-select: none;
+  }
+  .radio-item:hover:not(.locked) {
+    border-color: #2a5298; background: #f6f9fd;
+  }
+  .radio-marker {
+    width: 16px; height: 16px;
+    border: 2px solid #b0b7c1;
+    border-radius: 50%;
+    flex-shrink: 0; margin-top: 1px;
+    background: #fff; position: relative;
+    transition: all 0.15s;
+  }
+  .radio-item.selected { border-color: #2a5298; background: #eaf1f9; }
+  .radio-item.selected .radio-marker {
+    border-color: #2a5298; background: #2a5298;
+    box-shadow: inset 0 0 0 3px #fff;
+  }
+  .radio-item.correct { border-color: #28a745; background: #e8f5ec; }
+  .radio-item.correct .radio-marker { border-color: #28a745; background: #28a745; box-shadow: inset 0 0 0 3px #fff; }
+  .radio-item.wrong { border-color: #dc3545; background: #fdecec; }
+  .radio-item.wrong .radio-marker { border-color: #dc3545; background: #dc3545; box-shadow: inset 0 0 0 3px #fff; }
+
+  /* CASES À COCHER */
+  .check-list { display: grid; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border: 2px solid #d4d9e0;
+    border-radius: 8px; background: #fff;
+    cursor: pointer; transition: all 0.15s;
+    font-size: 13px; line-height: 1.5; user-select: none;
+  }
+  .check-item:hover:not(.locked) { border-color: #2a5298; background: #f6f9fd; }
+  .check-marker {
+    width: 16px; height: 16px;
+    border: 2px solid #b0b7c1;
+    border-radius: 3px;
+    flex-shrink: 0; margin-top: 1px;
+    background: #fff; position: relative;
+    transition: all 0.15s;
+  }
+  .check-item.selected { border-color: #2a5298; background: #eaf1f9; }
+  .check-item.selected .check-marker { border-color: #2a5298; background: #2a5298; }
+  .check-item.selected .check-marker::after {
+    content: ""; position: absolute;
+    left: 3px; top: 0px;
+    width: 5px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .check-item.correct { border-color: #28a745; background: #e8f5ec; }
+  .check-item.correct .check-marker { border-color: #28a745; background: #28a745; }
+  .check-item.correct .check-marker::after {
+    content: ""; position: absolute; left: 3px; top: 0px; width: 5px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .check-item.wrong { border-color: #dc3545; background: #fdecec; }
+  .check-item.wrong .check-marker { border-color: #dc3545; background: #dc3545; }
+  .check-item.wrong .check-marker::after {
+    content: "✕"; position: absolute; left: 1px; top: -3px;
+    color: #fff; font-size: 13px; font-weight: 700; line-height: 1;
+  }
+  .check-item.missed { border-color: #ffc107; background: #fff8e1; }
+  .check-item.missed .check-marker { border-color: #ffc107; background: #fff8e1; }
+  .check-item.missed .check-marker::after {
+    content: "?"; position: absolute; left: 4px; top: -2px;
+    color: #b07a00; font-size: 12px; font-weight: 800; line-height: 1;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e8f5ec; border-left: 4px solid #28a745; color: #155724; }
+  .feedback.ko { background: #fdecec; border-left: 4px solid #dc3545; color: #721c24; }
+  .feedback.partial { background: #fff8e1; border-left: 4px solid #ffc107; color: #856404; }
+  .feedback strong { display: block; margin-bottom: 4px; }
+  .feedback .memo {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-style: italic;
+  }
+
+  /* BOUTONS */
+  .actions { margin-top: 24px; text-align: center; }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none;
+    padding: 14px 36px; border-radius: 8px;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; margin: 6px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,60,114,0.4);
+  }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: #fff; color: #2a5298;
+    border: 2px solid #2a5298;
+    padding: 12px 30px; border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; margin: 6px;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover:not(:disabled) { background: #f0f4f9; }
+  .btn-secondary:disabled {
+    opacity: 0.4; cursor: not-allowed;
+    border-color: #aaa; color: #aaa;
+  }
+
+  /* RÉSULTAT */
+  .result-screen { text-align: center; padding: 24px 0; }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .score-circle.excellent { background: linear-gradient(135deg, #28a745, #20c997); }
+  .score-circle.good      { background: linear-gradient(135deg, #2a5298, #1e3c72); }
+  .score-circle.average   { background: linear-gradient(135deg, #f39c12, #e67e22); }
+  .score-circle.poor      { background: linear-gradient(135deg, #dc3545, #c0392b); }
+  .score-circle .score-value { font-size: 32px; font-weight: 800; }
+  .score-circle .score-label { font-size: 12px; opacity: 0.95; margin-top: 2px; }
+  .result-message {
+    font-size: 17px; font-weight: 600;
+    margin-bottom: 8px; color: #1e3c72;
+  }
+  .result-detail { color: #666; font-size: 14px; margin-bottom: 24px; }
+  .pdf-info {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px 16px; border-radius: 6px;
+    text-align: left; font-size: 13px;
+    color: #856404; margin: 20px 0;
+  }
+  .pdf-info strong { display: block; margin-bottom: 4px; }
+  .note {
+    background: #e7f3ff;
+    border-left: 4px solid #2a5298;
+    padding: 12px 16px; border-radius: 6px;
+    text-align: left; font-size: 13px;
+    color: #1e3c72; margin: 16px 0;
+    line-height: 1.5;
+  }
+
+  /* Récap détaillé */
+  .recap-block {
+    border-left: 4px solid #2a5298;
+    background: #fafbfc;
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  .recap-block .recap-title {
+    font-size: 13px; font-weight: 700;
+    color: #1e3c72; margin-bottom: 6px;
+  }
+  .recap-block .recap-line {
+    font-size: 12px; color: #444;
+    margin-bottom: 4px; line-height: 1.5;
+  }
+  .recap-block .recap-line .lbl { color: #666; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="chapter-tag">Module Recouvrement · Saisie conservatoire</div>
+    <h1>Exercice 5b — Cas pratique « Urgence et stratégie »</h1>
+    <p>Débiteur en organisation d'insolvabilité · 5 questions chaînées</p>
+  </div>
+
+  <!-- ÉCRAN 1 : Identité -->
+  <div id="screen-identity" class="body">
+    <div class="identity-screen">
+      <h2>Avant de commencer</h2>
+      <p>Merci de renseigner vos informations pour personnaliser votre attestation.</p>
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Votre nom de famille" autocomplete="family-name">
+      </div>
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name">
+      </div>
+      <button class="btn-start" id="btn-start" disabled onclick="startQuiz()">Commencer le cas pratique</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : Exercice -->
+  <div id="screen-quiz" style="display:none;">
+    <div class="stagiaire-bar">
+      <span>Stagiaire : <strong id="stagiaire-name"></strong></span>
+      <span id="date-quiz"></span>
+    </div>
+    <div class="body">
+
+      <!-- Encart rappel juridique -->
+      <div class="rappel-juridique">
+        <h3>📖 Rappel juridique — à consulter pendant tout l'exercice</h3>
+        <div class="article">
+          <strong>Art. L. 511-1 CPCE</strong> — Toute personne dont la créance <strong>paraît fondée en son principe</strong> peut solliciter du juge l'autorisation de pratiquer une mesure conservatoire sur les biens de son débiteur, <strong>sans commandement préalable</strong>, si elle justifie de <strong>circonstances susceptibles d'en menacer le recouvrement</strong>. La mesure prend la forme d'une saisie conservatoire ou d'une sûreté judiciaire.
+        </div>
+        <div class="article">
+          <strong>Art. L. 511-2 CPCE</strong> — Une autorisation préalable du juge n'est pas nécessaire lorsque le créancier se prévaut d'un titre exécutoire ou d'une décision de justice n'ayant pas encore force exécutoire.
+        </div>
+        <div class="article">
+          <strong>Art. R. 511-6 CPCE</strong> — L'exécution de la mesure conservatoire doit intervenir dans un délai de <strong>3 mois</strong> à compter de l'ordonnance du juge, à peine de caducité.
+        </div>
+        <div class="article">
+          <strong>Art. R. 511-7 CPCE</strong> — Si le créancier ne dispose pas déjà d'un titre exécutoire, il doit, dans le mois qui suit l'exécution de la mesure, engager <strong>une procédure ou accomplir les formalités nécessaires</strong> pour obtenir un titre exécutoire, à peine de caducité.
+        </div>
+        <div class="warn">
+          ⚠️ <strong>Deux délais de caducité distincts</strong> : 3 mois pour exécuter l'ordonnance (R. 511-6) + 1 mois après exécution pour assigner au fond (R. 511-7).
+        </div>
+      </div>
+
+      <!-- Fiche signalétique du dossier -->
+      <div class="dossier-card">
+        <div class="dossier-header">
+          <h2>📁 Dossier CONCILIAN n° 2026-0418</h2>
+          <span class="urgence-tag">⚡ Urgence opérationnelle</span>
+        </div>
+        <div class="dossier-body">
+          <div class="dossier-row">
+            <div class="dossier-label">Créancier (client)</div>
+            <div class="dossier-value"><strong>SAS PROTECH INDUSTRIE</strong> (Roubaix) — fournisseur de matériel industriel</div>
+          </div>
+          <div class="dossier-row">
+            <div class="dossier-label">Débiteur</div>
+            <div class="dossier-value"><strong>SARL MERIDIANO LOGISTIQUE</strong> (Marseille), dirigée par M. R. — société active depuis 8 ans</div>
+          </div>
+          <div class="dossier-row">
+            <div class="dossier-label">Créance</div>
+            <div class="dossier-value"><strong>45 000 €</strong> · 3 factures impayées (mai à juillet 2025) · livraisons signées contradictoirement par le débiteur · bon de commande signé du gérant</div>
+          </div>
+          <div class="dossier-row">
+            <div class="dossier-label">Situation procédurale</div>
+            <div class="dossier-value"><span class="info">Pas de titre exécutoire</span> · Mise en demeure du 12 sept. 2025 restée sans réponse · Aucune contestation écrite de la créance par le débiteur</div>
+          </div>
+          <div class="dossier-row">
+            <div class="dossier-label">Éléments d'alerte</div>
+            <div class="dossier-value">
+              • Le commercial de PROTECH a appris que M. R. a <span class="alert">vendu son fonds de commerce parisien</span> il y a 6 semaines<br>
+              • <span class="alert">2 virements de 30 000 € et 50 000 €</span> vers un compte au Luxembourg en septembre 2025 (info transmise par la banque du débiteur, partenaire commercial de PROTECH)<br>
+              • Le siège marseillais est en cours de fermeture (préavis envoyé à l'URSSAF)<br>
+              • M. R. a annoncé sur LinkedIn son installation prochaine au Portugal
+            </div>
+          </div>
+          <div class="dossier-row">
+            <div class="dossier-label">Patrimoine identifié</div>
+            <div class="dossier-value">
+              • Compte bancaire pro à la Banque Populaire de Marseille (solde estimé 60 000 €)<br>
+              • Immeuble commercial à Aubagne, propriété de la SARL (valeur estimée 180 000 €)<br>
+              • Parts sociales détenues par M. R. dans une SCI familiale
+            </div>
+          </div>
+          <div class="dossier-row">
+            <div class="dossier-label">Date de prise en charge</div>
+            <div class="dossier-value"><strong>15 octobre 2025</strong> — Vous êtes le chargé de recouvrement TMK affecté au dossier.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-text" id="progress-text">0 / 5 réponses fournies</div>
+      </div>
+      <div id="situations-container"></div>
+      <div class="actions">
+        <button class="btn-primary" id="btn-validate" disabled onclick="validateQuiz()">Valider mes réponses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 : Résultat -->
+  <div id="screen-result" style="display:none;">
+    <div class="stagiaire-bar">
+      <span>Stagiaire : <strong id="stagiaire-name-2"></strong></span>
+      <span id="date-quiz-2"></span>
+    </div>
+    <div class="body">
+      <div class="result-screen">
+        <div class="score-circle" id="score-circle">
+          <div class="score-value" id="score-value">0/5</div>
+          <div class="score-label" id="score-label">Score</div>
+        </div>
+        <div class="result-message" id="result-message"></div>
+        <div class="result-detail" id="result-detail"></div>
+
+        <div class="pdf-info">
+          <strong>⚠ Attention</strong>
+          Vous pouvez générer votre attestation au format PDF <u>une seule fois</u>. Après téléchargement, vous pourrez refaire l'exercice, mais aucun nouveau PDF ne pourra être généré.
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="btn-pdf" onclick="generatePDF()">📄 Télécharger mon attestation PDF</button>
+          <button class="btn-secondary" id="btn-restart" onclick="restartQuiz()">↻ Refaire l'exercice</button>
+        </div>
+
+        <div class="note" id="note-after-pdf" style="display:none;">
+          ✓ Votre PDF a été téléchargé. Vous pouvez refaire l'exercice si vous le souhaitez, mais le bouton de génération PDF est désormais désactivé pour cette session.
+        </div>
+
+        <div id="detailed-results" style="margin-top:30px; text-align:left;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   DONNÉES — 5 QUESTIONS CHAÎNÉES SUR UN SCÉNARIO UNIQUE
+   ════════════════════════════════════════════════════════════ */
+const QUESTIONS = [
+  {
+    id: "q1",
+    theme: "Créance fondée en son principe",
+    label: "Q1",
+    type: "radio",
+    text: `Au regard du dossier transmis (3 factures impayées + bon de commande signé + livraisons signées contradictoirement + absence de contestation écrite), la créance de 45 000 € satisfait-elle à la première condition de l'art. L. 511-1 CPCE (« créance paraissant fondée en son principe ») ?`,
+    options: [
+      "Non : sans titre exécutoire ni jugement, aucune saisie conservatoire n'est juridiquement envisageable",
+      "Oui : les pièces démontrent une apparence sérieuse de créance, ce qui suffit (le juge n'exige pas la certitude)",
+      "Non : il faudrait au moins une reconnaissance de dette écrite du débiteur",
+      "Oui, mais uniquement si la créance fait l'objet d'une contestation expresse du débiteur"
+    ],
+    correct: 1,
+    explanation: "L'art. L. 511-1 CPCE exige seulement que la créance PARAISSE fondée en son principe — le juge n'exige pas la certitude mais une apparence sérieuse (Cass. 2e civ., 3 mars 2022, n° 21-19.298 ; Com. 15 déc. 2009, n° 08-19.432). Un bon de commande signé + factures + livraisons signées contradictoirement constituent un faisceau d'éléments largement suffisant. La saisie conservatoire est PRÉCISÉMENT destinée à protéger les créanciers qui n'ont pas encore de titre exécutoire (art. L. 511-2 a contrario). L'absence de contestation renforce ici l'apparence sérieuse.",
+    memo: "💡 « Fondée en son principe » ≠ certaine. Bon de commande + factures suffisent généralement."
+  },
+  {
+    id: "q2",
+    theme: "Menaces sur le recouvrement",
+    label: "Q2",
+    type: "check",
+    text: `Parmi les éléments du dossier ci-dessus, lesquels constituent des <strong>« circonstances susceptibles de menacer le recouvrement »</strong> au sens de l'art. L. 511-1 CPCE ? <em>(plusieurs réponses possibles)</em>`,
+    options: [
+      "La vente du fonds de commerce parisien il y a 6 semaines",
+      "Les virements de 30 000 € et 50 000 € vers un compte au Luxembourg",
+      "La fermeture en cours du siège marseillais",
+      "L'annonce LinkedIn du gérant concernant son installation au Portugal",
+      "Le montant élevé de la créance (45 000 €)",
+      "L'ancienneté de la société débitrice (8 ans d'activité)"
+    ],
+    correctSet: [0, 1, 2, 3, 4],
+    explanation: "Les 5 premiers éléments constituent des circonstances menaçant le recouvrement : (1) liquidation d'actifs commerciaux ; (2) transferts massifs à l'étranger — particulièrement caractéristiques d'une organisation d'insolvabilité ; (3) cessation d'activité au siège ; (4) départ programmé hors UE rendant l'exécution future plus difficile ; (5) le seul montant élevé de la créance peut, à lui seul, constituer une menace lorsque le débiteur ne démontre pas sa capacité de paiement (CA Paris, 9 sept. 2021). L'ancienneté de la société est au contraire un INDICE DE SOLVABILITÉ favorable au débiteur — elle ne constitue pas une menace.",
+    memo: "💡 Faisceau d'indices > 1 élément isolé. Le juge apprécie globalement le contexte de fuite/dissimulation d'actifs."
+  },
+  {
+    id: "q3",
+    theme: "Procédure d'autorisation",
+    label: "Q3",
+    type: "radio",
+    text: `Quelle est la procédure pour obtenir l'autorisation de pratiquer la saisie conservatoire ?`,
+    options: [
+      "Assigner le débiteur en référé devant le président du tribunal, avec débat contradictoire urgent",
+      "Déposer une requête non contradictoire devant le juge de l'exécution (JEX) du domicile du débiteur — l'ordonnance est rendue sans audition du débiteur",
+      "Déposer une plainte au procureur de la République pour organisation frauduleuse d'insolvabilité",
+      "Saisir directement la banque par lettre recommandée avec demande de blocage des comptes"
+    ],
+    correct: 1,
+    explanation: "Procédure CRITIQUE pour l'efficacité de la mesure : elle est demandée par REQUÊTE NON CONTRADICTOIRE (le débiteur n'est pas avisé), devant le JEX du domicile du débiteur (compétence d'attribution, art. L. 213-6 COJ ; compétence territoriale, art. R. 511-2 CPCE). L'absence de contradictoire est essentielle : avertir le débiteur, c'est lui donner le temps de vider les comptes ou de transférer les biens. Devant le tribunal de commerce, c'est le président qui statue dans les mêmes conditions (litiges entre commerçants). Le référé contradictoire est INADAPTÉ. La plainte pénale est complémentaire mais n'a pas d'effet conservatoire. Demander à la banque sans titre est inopérant.",
+    memo: "⚠️ Surtout pas de contradictoire avant la mesure — l'effet de surprise est la clé."
+  },
+  {
+    id: "q4",
+    theme: "Choix de la mesure",
+    label: "Q4",
+    type: "check",
+    text: `Sachant que le risque immédiat est le transfert de fonds liquides, quelles mesures conservatoires retenez-vous en priorité, sur quel(s) bien(s) ? <em>(plusieurs réponses possibles — privilégiez la stratégie la plus efficace)</em>`,
+    options: [
+      "Saisie conservatoire des comptes bancaires de la SARL à la Banque Populaire de Marseille",
+      "Sûreté judiciaire (hypothèque provisoire) sur l'immeuble d'Aubagne",
+      "Saisie conservatoire des parts sociales détenues par M. R. dans la SCI familiale",
+      "Saisie-attribution sur les comptes du dirigeant M. R. personnellement",
+      "Saisie conservatoire sur le mobilier du siège marseillais en cours de fermeture",
+      "Saisie-vente immédiate du parc de véhicules"
+    ],
+    correctSet: [0, 1],
+    explanation: "Stratégie attendue : (1) PRIORITÉ ABSOLUE — saisie conservatoire sur les comptes bancaires (effet immédiat, mesure d'urgence par excellence, bloque les transferts) ; (2) en COMPLÉMENT — sûreté judiciaire sur l'immeuble d'Aubagne (180 000 € de valeur, plus difficile à transférer mais sécurise une garantie de paiement). À ÉCARTER : (3) les parts sociales appartiennent à M. R. à TITRE PERSONNEL — la créance vise la SARL, pas le gérant : confusion patrimoniale. (4) IDEM — pas de saisie sur le patrimoine personnel du dirigeant sans démontrer une responsabilité personnelle. (5) Le mobilier en cours de déménagement est par hypothèse en train d'être dispersé : effort sans efficacité. (6) Saisie-VENTE = mesure d'exécution, suppose un titre exécutoire — impossible ici.",
+    memo: "💡 Saisir d'abord ce qui est liquide et mobile (comptes), puis sécuriser sur l'immobilier. Distinguer patrimoine de la société et du dirigeant."
+  },
+  {
+    id: "q5",
+    theme: "Double délai de caducité (le piège)",
+    label: "Q5",
+    type: "radio",
+    text: `Le JEX rend son ordonnance autorisant la saisie le <strong>22 octobre 2025</strong>. Le commissaire de justice exécute la saisie conservatoire sur les comptes bancaires le <strong>4 novembre 2025</strong> (blocage de 52 000 €). À quelle date la procédure au fond doit-elle être engagée, à peine de caducité ?
+    <div class="quote">« Si ce n'est déjà fait, le créancier doit, dans le mois qui suit l'exécution de la mesure, à peine de caducité, introduire une procédure ou accomplir les formalités nécessaires à l'obtention d'un titre exécutoire. » — Art. R. 511-7 CPCE</div>`,
+    options: [
+      "Au plus tard le 22 novembre 2025 (1 mois après l'ordonnance)",
+      "Au plus tard le 22 janvier 2026 (3 mois après l'ordonnance)",
+      "Au plus tard le 4 décembre 2025 (1 mois après l'exécution de la mesure)",
+      "Au plus tard le 4 février 2026 (3 mois après l'exécution de la mesure)"
+    ],
+    correct: 2,
+    explanation: "PIÈGE OPÉRATIONNEL CLASSIQUE. Le délai d'1 mois de l'art. R. 511-7 CPCE court à compter de l'EXÉCUTION de la mesure (4 nov. 2025), pas de l'ordonnance du juge. L'assignation au fond doit donc être délivrée au plus tard le 4 décembre 2025. ⚠️ Ne pas confondre avec le délai de 3 mois de l'art. R. 511-6 (validité de l'ordonnance, dans lequel doit intervenir l'exécution). Conséquence d'un dépassement : la saisie devient CADUQUE de plein droit, les fonds sont libérés au débiteur, et le créancier s'expose à des dommages-intérêts pour procédure abusive (Cass. 2e civ., 6 mai 2004, n° 02-12.484).",
+    memo: "⚠️ Poser une alerte J-7 et J-3 sur les 2 délais : 3 mois (exécution) + 1 mois après exécution (titre)."
+  }
+];
+
+const TOTAL_Q = QUESTIONS.length;
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════ */
+const state = {
+  nom: "",
+  prenom: "",
+  answers: {},
+  validated: false,
+  score: 0,
+  pdfGenerated: false,
+  dateQuiz: null
+};
+
+/* ════════════════════════════════════════════════════════════
+   IDENTITÉ
+   ════════════════════════════════════════════════════════════ */
+document.getElementById("nom").addEventListener("input", checkIdentity);
+document.getElementById("prenom").addEventListener("input", checkIdentity);
+
+function checkIdentity() {
+  const nom = document.getElementById("nom").value.trim();
+  const prenom = document.getElementById("prenom").value.trim();
+  document.getElementById("btn-start").disabled = !(nom.length > 0 && prenom.length > 0);
+}
+
+function startQuiz() {
+  state.nom = document.getElementById("nom").value.trim().toUpperCase();
+  state.prenom = document.getElementById("prenom").value.trim();
+  state.prenom = state.prenom.charAt(0).toUpperCase() + state.prenom.slice(1).toLowerCase();
+  state.dateQuiz = new Date();
+
+  const fullName = state.prenom + " " + state.nom;
+  document.getElementById("stagiaire-name").textContent = fullName;
+  document.getElementById("stagiaire-name-2").textContent = fullName;
+
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  document.getElementById("date-quiz").textContent = dateStr;
+  document.getElementById("date-quiz-2").textContent = dateStr;
+
+  document.getElementById("screen-identity").style.display = "none";
+  document.getElementById("screen-quiz").style.display = "block";
+
+  renderQuestions();
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDU
+   ════════════════════════════════════════════════════════════ */
+function renderQuestions() {
+  const container = document.getElementById("situations-container");
+  let html = "";
+
+  QUESTIONS.forEach((q, qIdx) => {
+    const key = `q-${qIdx}`;
+    html += `
+      <div class="question-card">
+        <div class="question-header">
+          <span class="q-num">
+            <span class="num-circle">${qIdx + 1}</span>
+            ${q.label}
+          </span>
+          <span class="q-theme">${q.theme}</span>
+        </div>
+        <div class="question-body">
+          <div class="question-text">${q.text}</div>
+    `;
+    if (q.type === "radio") {
+      html += `<div class="radio-list" id="list-${key}">`;
+      q.options.forEach((opt, oIdx) => {
+        html += `
+          <div class="radio-item" data-key="${key}" data-idx="${oIdx}" onclick="selectRadio('${key}', ${oIdx})">
+            <span class="radio-marker"></span>
+            <span>${opt}</span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    } else { // check
+      html += `<div class="check-list" id="list-${key}">`;
+      q.options.forEach((opt, oIdx) => {
+        html += `
+          <div class="check-item" data-key="${key}" data-idx="${oIdx}" onclick="toggleCheck('${key}', ${oIdx})">
+            <span class="check-marker"></span>
+            <span>${opt}</span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+    html += `<div class="feedback" id="fb-${key}"></div></div></div>`;
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+}
+
+function selectRadio(key, oIdx) {
+  if (state.validated) return;
+  state.answers[key] = oIdx;
+  document.querySelectorAll(`.radio-item[data-key="${key}"]`).forEach(el => {
+    el.classList.toggle("selected", parseInt(el.dataset.idx) === oIdx);
+  });
+  updateProgress();
+}
+
+function toggleCheck(key, oIdx) {
+  if (state.validated) return;
+  if (!Array.isArray(state.answers[key])) state.answers[key] = [];
+  const arr = state.answers[key];
+  const i = arr.indexOf(oIdx);
+  if (i >= 0) arr.splice(i, 1); else arr.push(oIdx);
+  if (arr.length === 0) delete state.answers[key];
+
+  document.querySelectorAll(`.check-item[data-key="${key}"]`).forEach(el => {
+    const idx = parseInt(el.dataset.idx);
+    const isOn = state.answers[key] && state.answers[key].includes(idx);
+    el.classList.toggle("selected", isOn);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(state.answers).length;
+  const pct = (count / TOTAL_Q) * 100;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `${count} / ${TOTAL_Q} réponse${count > 1 ? "s" : ""} fournie${count > 1 ? "s" : ""}`;
+  document.getElementById("btn-validate").disabled = (count !== TOTAL_Q);
+}
+
+/* ════════════════════════════════════════════════════════════
+   VALIDATION
+   ════════════════════════════════════════════════════════════ */
+function validateQuiz() {
+  if (state.validated) return;
+  state.validated = true;
+  let score = 0;
+
+  QUESTIONS.forEach((q, qIdx) => {
+    const key = `q-${qIdx}`;
+    const ans = state.answers[key];
+    let isCorrect = false;
+
+    if (q.type === "radio") {
+      isCorrect = (ans === q.correct);
+      document.querySelectorAll(`.radio-item[data-key="${key}"]`).forEach(el => {
+        const idx = parseInt(el.dataset.idx);
+        el.classList.add("locked");
+        el.style.cursor = "default";
+        el.classList.remove("selected");
+        if (idx === q.correct) el.classList.add("correct");
+        else if (idx === ans) el.classList.add("wrong");
+      });
+    } else { // check
+      const userSet = (ans || []).slice().sort();
+      const goodSet = q.correctSet.slice().sort();
+      isCorrect = (userSet.length === goodSet.length && userSet.every((v, i) => v === goodSet[i]));
+      document.querySelectorAll(`.check-item[data-key="${key}"]`).forEach(el => {
+        const idx = parseInt(el.dataset.idx);
+        el.classList.add("locked");
+        el.style.cursor = "default";
+        el.classList.remove("selected");
+        const inGood = q.correctSet.includes(idx);
+        const inUser = (ans || []).includes(idx);
+        if (inGood && inUser) el.classList.add("correct");
+        else if (!inGood && inUser) el.classList.add("wrong");
+        else if (inGood && !inUser) el.classList.add("missed");
+      });
+    }
+
+    if (isCorrect) score++;
+    const fb = document.getElementById(`fb-${key}`);
+    fb.classList.add("show");
+    if (isCorrect) {
+      fb.classList.add("ok");
+      fb.innerHTML = `<strong>✓ Bonne réponse</strong>${q.explanation}<div class="memo">${q.memo}</div>`;
+    } else if (q.type === "check" && (ans || []).some(x => q.correctSet.includes(x))) {
+      fb.classList.add("partial");
+      fb.innerHTML = `<strong>~ Réponse partielle (comptée comme incorrecte)</strong>${q.explanation}<br><em style="display:block;margin-top:6px;font-size:11px;">Légende : vert = bon choix, jaune = oubli, rouge = mauvais choix.</em><div class="memo">${q.memo}</div>`;
+    } else {
+      fb.classList.add("ko");
+      fb.innerHTML = `<strong>✗ Mauvaise réponse</strong>${q.explanation}<div class="memo">${q.memo}</div>`;
+    }
+  });
+
+  state.score = score;
+  showResults();
+}
+
+function showResults() {
+  document.getElementById("screen-quiz").style.display = "none";
+  document.getElementById("screen-result").style.display = "block";
+
+  const score = state.score;
+  const total = TOTAL_Q;
+  const pct = (score / total) * 100;
+
+  document.getElementById("score-value").textContent = `${score}/${total}`;
+
+  const circle = document.getElementById("score-circle");
+  const msg = document.getElementById("result-message");
+  const detail = document.getElementById("result-detail");
+  circle.className = "score-circle";
+
+  if (pct >= 90) {
+    circle.classList.add("excellent");
+    msg.textContent = "Excellent !";
+    detail.textContent = "Vous maîtrisez la procédure de saisie conservatoire dans toute sa chaîne : conditions de fond, procédure d'autorisation, choix stratégique des biens et délais de caducité. Vous êtes prêt(e) à traiter ce type de dossier en autonomie.";
+  } else if (pct >= 70) {
+    circle.classList.add("good");
+    msg.textContent = "Bon résultat";
+    detail.textContent = "Bonne maîtrise globale. Vérifiez votre compréhension des délais de caducité (double piège : 3 mois pour exécuter + 1 mois pour assigner) et de la distinction patrimoine société / dirigeant.";
+  } else if (pct >= 50) {
+    circle.classList.add("average");
+    msg.textContent = "Résultat moyen";
+    detail.textContent = "Acquis partiels. Une révision du cours sur la saisie conservatoire (art. L. 511-1 et R. 511-6/7 CPCE) est recommandée avant la pratique. Insistez sur la procédure non contradictoire et les délais.";
+  } else {
+    circle.classList.add("poor");
+    msg.textContent = "Insuffisant";
+    detail.textContent = "Reprenez le chapitre sur la saisie conservatoire. Les enjeux opérationnels (efficacité de la mesure de surprise, double délai de caducité) sont au cœur du métier de recouvrement.";
+  }
+
+  // Récap détaillé
+  let dHtml = '<h3 style="font-size:15px;color:#1e3c72;margin-bottom:14px;">Récapitulatif détaillé</h3>';
+  let okCount = 0;
+  const items = [];
+  QUESTIONS.forEach((q, qIdx) => {
+    const key = `q-${qIdx}`;
+    const ans = state.answers[key];
+    let ok = false;
+    if (q.type === "radio") ok = (ans === q.correct);
+    else {
+      const userSet = (ans || []).slice().sort();
+      const goodSet = q.correctSet.slice().sort();
+      ok = (userSet.length === goodSet.length && userSet.every((v, i) => v === goodSet[i]));
+    }
+    if (ok) okCount++;
+    items.push({ ok, label: q.label, theme: q.theme });
+  });
+
+  const color = okCount === TOTAL_Q ? "#28a745" : (okCount === 0 ? "#dc3545" : "#f39c12");
+  dHtml += `
+    <div class="recap-block" style="border-left-color:${color};">
+      <div class="recap-title">Cas pratique « Urgence et stratégie » — ${okCount}/${TOTAL_Q}</div>
+  `;
+  items.forEach(it => {
+    const icon = it.ok ? "✓" : "✗";
+    const iconColor = it.ok ? "#28a745" : "#dc3545";
+    dHtml += `<div class="recap-line"><span style="color:${iconColor};font-weight:700;">${icon}</span> <span class="lbl">${it.label}</span> — ${it.theme}</div>`;
+  });
+  dHtml += `</div>`;
+  document.getElementById("detailed-results").innerHTML = dHtml;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PDF
+   ════════════════════════════════════════════════════════════ */
+function generatePDF() {
+  if (state.pdfGenerated) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 18;
+  let y = 0;
+
+  const addFooter = () => {
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Page ${i} / ${totalPages}  —  Module Recouvrement — Exercice 5b Saisie conservatoire`, pageW / 2, pageH - 8, { align: "center" });
+    }
+  };
+
+  const ensureSpace = (needed) => {
+    if (y + needed > pageH - 20) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  // ── Bandeau en-tête ────────────────────────────────
+  doc.setFillColor(30, 60, 114);
+  doc.rect(0, 0, pageW, 38, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.text("MODULE RECOUVREMENT — SAISIE CONSERVATOIRE", margin, 14);
+  doc.setFontSize(16);
+  doc.text("Attestation — Cas pratique « Urgence et stratégie »", margin, 24);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Dossier CONCILIAN n° 2026-0418 · Créance commerciale 45 000 €", margin, 32);
+
+  y = 50;
+
+  // ── Identité ────────────────────────────────────────
+  doc.setFillColor(240, 244, 249);
+  doc.rect(margin, y, pageW - 2 * margin, 26, "F");
+  doc.setTextColor(30, 60, 114);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Stagiaire", margin + 4, y + 7);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(40, 40, 40);
+  doc.setFontSize(12);
+  doc.text(`${state.prenom} ${state.nom}`, margin + 4, y + 15);
+  doc.setFontSize(9);
+  doc.setTextColor(100, 100, 100);
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  const timeStr = state.dateQuiz.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  doc.text(`Cas pratique réalisé le ${dateStr} à ${timeStr}`, margin + 4, y + 22);
+
+  y += 36;
+
+  // ── Score global ────────────────────────────────────
+  const pct = Math.round((state.score / TOTAL_Q) * 100);
+  let scoreColor = [220, 53, 69], scoreLabel = "Insuffisant";
+  if (pct >= 90) { scoreColor = [40, 167, 69]; scoreLabel = "Excellent"; }
+  else if (pct >= 70) { scoreColor = [30, 60, 114]; scoreLabel = "Bon résultat"; }
+  else if (pct >= 50) { scoreColor = [243, 156, 18]; scoreLabel = "Moyen"; }
+
+  doc.setFillColor(...scoreColor);
+  doc.rect(margin, y, pageW - 2 * margin, 28, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text(`${state.score} / ${TOTAL_Q}`, margin + 6, y + 13);
+  doc.setFontSize(11);
+  doc.text(`(${pct}%)`, margin + 6, y + 22);
+  doc.setFontSize(13);
+  doc.text(scoreLabel, pageW - margin - 6, y + 17, { align: "right" });
+
+  y += 38;
+
+  // ── Détail par question ─────────────────────────────
+  // En-tête bloc
+  doc.setFillColor(192, 57, 43);
+  doc.rect(margin, y, pageW - 2 * margin, 9, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Cas pratique — Débiteur en organisation d'insolvabilité", margin + 4, y + 6.2);
+  doc.setFontSize(9);
+  doc.text("5 questions chaînées", pageW - margin - 4, y + 6.2, { align: "right" });
+  y += 12;
+
+  // Helper pour supprimer les balises HTML dans les énoncés
+  const stripHtml = (s) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+  QUESTIONS.forEach((q, qIdx) => {
+    const key = `q-${qIdx}`;
+    const ans = state.answers[key];
+    let isCorrect = false, userTxt = "—", goodTxt = "";
+
+    if (q.type === "radio") {
+      isCorrect = (ans === q.correct);
+      userTxt = (ans !== undefined) ? q.options[ans] : "—";
+      goodTxt = q.options[q.correct];
+    } else {
+      const userSet = (ans || []).slice().sort();
+      const goodSet = q.correctSet.slice().sort();
+      isCorrect = (userSet.length === goodSet.length && userSet.every((v, i) => v === goodSet[i]));
+      userTxt = (ans && ans.length) ? ans.map(i => "• " + q.options[i]).join("\n") : "—";
+      goodTxt = q.correctSet.map(i => "• " + q.options[i]).join("\n");
+    }
+
+    const labelTxt = `${q.label} (${q.theme}) — ${stripHtml(q.text)}`;
+    const explTxt = stripHtml(q.explanation);
+
+    const labelLines = doc.splitTextToSize(labelTxt, pageW - 2 * margin - 8);
+    const userLines = doc.splitTextToSize(userTxt, pageW - 2 * margin - 10);
+    const goodLines = doc.splitTextToSize(goodTxt, pageW - 2 * margin - 10);
+    const explLines = doc.splitTextToSize(explTxt, pageW - 2 * margin - 10);
+    const blockH = 7 + labelLines.length * 4 + 5 + userLines.length * 4 + 5 + goodLines.length * 4 + 5 + explLines.length * 4 + 6;
+
+    ensureSpace(blockH);
+
+    doc.setFillColor(isCorrect ? 40 : 220, isCorrect ? 167 : 53, isCorrect ? 69 : 69);
+    doc.rect(margin, y, 2, blockH - 3, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(isCorrect ? 21 : 114, isCorrect ? 87 : 28, isCorrect ? 36 : 36);
+    doc.text(isCorrect ? "[OK]" : "[X]", margin + 5, y + 5);
+    doc.setTextColor(60, 60, 60);
+    doc.text(labelLines, margin + 16, y + 5);
+    let yy = y + 5 + labelLines.length * 4 + 2;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(100, 100, 100);
+    doc.text("Votre réponse :", margin + 5, yy);
+    yy += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(60, 60, 60);
+    doc.text(userLines, margin + 8, yy);
+    yy += userLines.length * 4 + 2;
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(40, 100, 60);
+    doc.text("Bonne réponse :", margin + 5, yy);
+    yy += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(40, 100, 60);
+    doc.text(goodLines, margin + 8, yy);
+    yy += goodLines.length * 4 + 2;
+
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(9);
+    doc.setTextColor(90, 90, 90);
+    doc.text(explLines, margin + 5, yy);
+
+    y += blockH;
+  });
+
+  addFooter();
+
+  const safe = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_");
+  const dateFile = state.dateQuiz.toISOString().slice(0, 10);
+  const filename = `Exercice_5b_Saisie_Conservatoire_${safe(state.nom)}_${safe(state.prenom)}_${dateFile}.pdf`;
+
+  doc.save(filename);
+
+  state.pdfGenerated = true;
+  document.getElementById("btn-pdf").disabled = true;
+  document.getElementById("btn-pdf").textContent = "✓ PDF déjà téléchargé";
+  document.getElementById("note-after-pdf").style.display = "block";
+}
+
+/* ════════════════════════════════════════════════════════════
+   REFAIRE
+   ════════════════════════════════════════════════════════════ */
+function restartQuiz() {
+  state.answers = {};
+  state.validated = false;
+  state.score = 0;
+  state.dateQuiz = new Date();
+
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  document.getElementById("date-quiz").textContent = dateStr;
+  document.getElementById("date-quiz-2").textContent = dateStr;
+
+  document.getElementById("screen-result").style.display = "none";
+  document.getElementById("screen-quiz").style.display = "block";
+
+  renderQuestions();
+}
+</script>
+
+</body>
+</html>
