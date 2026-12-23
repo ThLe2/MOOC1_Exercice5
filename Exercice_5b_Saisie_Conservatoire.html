@@ -492,7 +492,7 @@
           <strong>Art. L. 511-1 CPCE</strong> — Toute personne dont la créance <strong>paraît fondée en son principe</strong> peut solliciter du juge l'autorisation de pratiquer une mesure conservatoire sur les biens de son débiteur, <strong>sans commandement préalable</strong>, si elle justifie de <strong>circonstances susceptibles d'en menacer le recouvrement</strong>. La mesure prend la forme d'une saisie conservatoire ou d'une sûreté judiciaire.
         </div>
         <div class="article">
-          <strong>Art. L. 511-2 CPCE</strong> — Une autorisation préalable du juge n'est pas nécessaire lorsque le créancier se prévaut d'un titre exécutoire ou d'une décision de justice n'ayant pas encore force exécutoire, ou pour un chèque, un billet à ordre ou une lettre de change acceptée impayés, ou un loyer impayé si le bail est écrit et porte sur un immeuble.
+          <strong>Art. L. 511-2 CPCE</strong> — Une autorisation préalable du juge n'est pas nécessaire lorsque le créancier se prévaut d'un titre exécutoire ou d'une décision de justice n'ayant pas encore force exécutoire, ou pour un chèque, un billet à ordre ou une lettre de change acceptée impayés, un loyer impayé si le bail est écrit et porte sur un immeuble, ou certaines provisions de copropriété devenues exigibles.
         </div>
         <div class="article">
           <strong>Art. R. 511-6 CPCE</strong> — L'exécution de la mesure conservatoire doit intervenir dans un délai de <strong>3 mois</strong> à compter de l'ordonnance du juge, à peine de caducité.
@@ -616,7 +616,7 @@ const QUESTIONS = [
       "Oui, mais uniquement si la créance fait l'objet d'une contestation expresse du débiteur"
     ],
     correct: 1,
-    explanation: "L'art. L. 511-1 CPCE exige seulement que la créance PARAISSE fondée en son principe — le juge n'exige pas la certitude mais une apparence sérieuse (Cass. 2e civ., 3 mars 2022, n° 21-19.298 ; Com. 15 déc. 2009, n° 08-19.432). Un bon de commande signé + factures + livraisons signées contradictoirement constituent un faisceau d'éléments largement suffisant. La saisie conservatoire est PRÉCISÉMENT destinée à protéger les créanciers qui n'ont pas encore de titre exécutoire (art. L. 511-2 a contrario). L'absence de contestation renforce ici l'apparence sérieuse.",
+    explanation: "L'art. L. 511-1 CPCE exige seulement que la créance PARAISSE fondée en son principe — le juge n'exige pas la certitude mais une apparence sérieuse. Un bon de commande signé + factures + livraisons signées contradictoirement constituent un faisceau d'éléments largement suffisant. La saisie conservatoire est PRÉCISÉMENT destinée à protéger les créanciers qui n'ont pas encore de titre exécutoire (art. L. 511-2 a contrario). L'absence de contestation renforce ici l'apparence sérieuse.",
     memo: "💡 « Fondée en son principe » ≠ certaine. Bon de commande + factures suffisent généralement."
   },
   {
@@ -634,7 +634,7 @@ const QUESTIONS = [
       "L'ancienneté de la société débitrice (8 ans d'activité)"
     ],
     correctSet: [0, 1, 2, 3, 4],
-    explanation: "Les 5 premiers éléments constituent des circonstances menaçant le recouvrement : (1) liquidation d'actifs commerciaux ; (2) transferts massifs à l'étranger — particulièrement caractéristiques d'une organisation d'insolvabilité ; (3) cessation d'activité au siège ; (4) départ programmé à l'étranger, qui peut compliquer l'exécution ; (5) le seul montant élevé de la créance peut, à lui seul, constituer une menace lorsque le débiteur ne démontre pas sa capacité de paiement (CA Paris, 9 sept. 2021). L'ancienneté de la société est au contraire un INDICE DE SOLVABILITÉ favorable au débiteur — elle ne constitue pas une menace.",
+    explanation: "Les 5 premiers éléments constituent des circonstances menaçant le recouvrement : (1) liquidation d'actifs commerciaux ; (2) transferts massifs à l'étranger — particulièrement caractéristiques d'une organisation d'insolvabilité ; (3) cessation d'activité au siège ; (4) départ programmé à l'étranger, qui peut compliquer l'exécution ; (5) le montant élevé de la créance peut peser, avec les autres éléments, si le débiteur ne montre pas qu'il peut payer. L'ancienneté de la société est au contraire un INDICE DE SOLVABILITÉ favorable au débiteur — elle ne constitue pas une menace.",
     memo: "💡 Faisceau d'indices > 1 élément isolé. Le juge apprécie globalement le contexte de fuite/dissimulation d'actifs."
   },
   {
@@ -685,7 +685,7 @@ const QUESTIONS = [
       "Au plus tard le 4 février 2026 (3 mois après l'exécution de la mesure)"
     ],
     correct: 2,
-    explanation: "PIÈGE OPÉRATIONNEL CLASSIQUE. Le délai d'1 mois de l'art. R. 511-7 CPCE court à compter de l'EXÉCUTION de la mesure (4 nov. 2025), pas de l'ordonnance du juge. L'assignation au fond doit donc être délivrée au plus tard le 4 décembre 2025. ⚠️ Ne pas confondre avec le délai de 3 mois de l'art. R. 511-6 (validité de l'ordonnance, dans lequel doit intervenir l'exécution). Conséquence d'un dépassement : la saisie devient CADUQUE de plein droit, les fonds sont libérés au débiteur, et le créancier s'expose à des dommages-intérêts pour procédure abusive (Cass. 2e civ., 6 mai 2004, n° 02-12.484).",
+    explanation: "PIÈGE OPÉRATIONNEL CLASSIQUE. Le délai d'1 mois de l'art. R. 511-7 CPCE court à compter de l'EXÉCUTION de la mesure (4 nov. 2025), pas de l'ordonnance du juge. L'assignation au fond doit donc être délivrée au plus tard le 4 décembre 2025. ⚠️ Ne pas confondre avec le délai de 3 mois de l'art. R. 511-6 (validité de l'ordonnance, dans lequel doit intervenir l'exécution). Conséquence d'un dépassement : la saisie devient CADUQUE de plein droit, les fonds sont libérés au débiteur, et le créancier peut avoir à réparer le préjudice causé par la mesure.",
     memo: "⚠️ Poser une alerte J-7 et J-3 sur les 2 délais : 3 mois (exécution) + 1 mois après exécution (titre)."
   }
 ];
